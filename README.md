@@ -1,14 +1,39 @@
-# GDY mapping
+<div align="center">
 
-**Stop paying your AI agents to search your disk.**
+# 🧭 GDY mapping
 
-Every new session, an AI coding agent starts from zero. It lists folders, greps drives and re-reads projects just to learn where things are, and it forgets all of it when the session ends. If you run more than one agent, each of them does it again.
+### Give every AI agent on your computer a map, a memory, and rules it can't wriggle out of.
 
-GDY mapping gives every agent on your computer the same three things: a map of the machine, a map of your code, and a memory they all share. They look things up instead of hunting, and what one agent learns, the next one already knows.
+**Your agents stop searching. They stop forgetting. They stop saying "done" without proof.**
 
-![License: MIT](https://img.shields.io/badge/license-MIT-green) ![Platform: Windows first](https://img.shields.io/badge/platform-Windows%20first-blue) ![Runs: 100% local](https://img.shields.io/badge/runs-100%25%20local-black)
+![License: MIT](https://img.shields.io/badge/license-MIT-green) ![Platform: Windows first](https://img.shields.io/badge/platform-Windows%20first-blue) ![Runs: 100% local](https://img.shields.io/badge/runs-100%25%20local-black) ![Works with: any agent that reads a rules file](https://img.shields.io/badge/works%20with-any%20agent-purple)
 
-## What an agent does differently
+</div>
+
+---
+
+## The problem you already have
+
+You open a new session with an AI coding agent. It knows nothing.
+
+So it lists your folders. It greps your drives. It re-reads a project it worked on yesterday. It burns your tokens and your time rebuilding knowledge it had an hour ago, and when the session ends, all of it is gone again.
+
+Now run three agents. Each one does the same search. None of them tells the others what it found. One of them tells you a fix "works" without ever running it.
+
+**That is not an intelligence problem. It is a memory and discipline problem, and it is fixable.**
+
+## What changes
+
+| Before | After |
+|---|---|
+| "Let me search your drives for that project..." | Looks it up in the repo map and opens the right folder. |
+| Every session starts from zero. | Starts by recalling what earlier sessions learned. |
+| Agent A fixes a bug. Agent B hits it tomorrow and starts over. | Agent A saves one line. Agent B recalls it. |
+| "Done! It should work now." | No claim without the command and its real output. |
+| A crashed session loses the plan and the progress. | A checkpoint lets any agent resume at the exact step. |
+| Different rules in every tool. | One rulebook, loaded by all of them. |
+
+## How it works
 
 ```mermaid
 flowchart LR
@@ -22,29 +47,80 @@ flowchart LR
     D --> S[Solved something?<br>Save one line to shared memory]
 ```
 
-One rulebook tells every agent to follow that order. That is the whole idea.
+One rulebook tells every agent to follow that order. Memory first, maps second, brute-force search last.
 
-## What you get
+---
 
-| | Part | What it does |
-|---|---|---|
-| 🗺️ | **PC map** | Indexes every drive, folder and file **name** on your machine and gives agents a search command. It never opens a file. |
-| 🗂️ | **Repo map** | One short table of every code repo you have, plus a folder tree for each: path, branch, last commit, languages, files to read first. |
-| 🧠 | **Shared memory** | [ICM](https://github.com/rtk-ai/icm), set up as one small local database that all your agents save facts to and recall from. |
-| 📜 | **One rulebook** | A single `AGENTS.md` for every agent: prove your work, never delete without a yes, keep secrets out, check the maps first. |
-| 📁 | **Folder structure** | A ready-made layout for what agents know (AGENT-MEMORY) and what agents run (AGENT-BRAIN). |
+## The five pieces
 
-Each part works on its own. Together they are the full setup.
+### 🗺️ 1. The PC map: your whole machine, searchable in a second
+
+A crawler walks every drive you point it at and records **names, sizes and dates**. It never opens a file. The result is a local index with a search tool that matches by words and by meaning, so an agent can ask for "invoice template" and land on the right folder even if nothing is named exactly that.
+
+It also writes a plain-language decision tree (`PC-MAP.md`): which drive holds what, which folders must never be moved, where to look for each kind of thing.
+
+### 🗂️ 2. The repo map: every project, one glance
+
+One short table of every code repo on the machine: path, branch, last commit, languages, file count. Behind each row is a folder tree and the list of files to read first (`README`, `AGENTS.md`, `package.json`...).
+
+An agent that needs "the desktop app project" reads one line instead of walking four drives.
+
+### 🧠 3. Shared memory: what one agent learns, all of them know
+
+[ICM](https://github.com/rtk-ai/icm) set up as a single small database on your machine. Any agent saves a fact in one command and any other agent recalls it:
+
+```
+icm store -t errors-resolved -i high -c "App crashed at start: the installer skipped the predictor folder. Copy it into resources/app."
+icm recall "app crashed at start"
+```
+
+It is configured to stay quiet: no large model download, no automatic capture of everything the agent sees, no background AI calls spending your tokens.
+
+### 🕸️ 4. The continuity lattice: agents that can prove it and pick up where they left off
+
+This is the part that changes how agents behave, and it is the heart of the rulebook (`rules/AGENTS.md`, protocol `continuity-lattice-v1`).
+
+**Fourteen hard rules.** The ones you will feel on day one:
+
+- **No claim without evidence.** "Fixed", "works" and "passed" each need the real command and its real output, a file and line, or a diff.
+- **No hallucination.** Never invent a file, a function, a version or a test result. Unsure means check; still unsure means label it UNVERIFIED.
+- **Four status labels only:** VERIFIED, UNVERIFIED, BLOCKED, HALLUCINATED. The last one is for owning up to an earlier false claim.
+- **No fake completion.** No stubs, placeholders or "do it later" left in finished work.
+- **Destructive actions need your explicit yes.** Deleting, force-pushing, resetting history, dropping a database, deploying.
+- **Secrets stay secret.** From environment variables only. Never printed, logged or committed.
+
+**A work loop.** Observe, plan, act, verify, compare, correct, repeat. Done only when verified.
+
+**Checkpoints that survive a dead session.** At every milestone the agent "dehydrates": it writes its goal, tasks, exact resume point, open issues and proven fixes to `.agent/STATE.json`, appends to a history log, and commits. The next session "rehydrates": it checks that state against the real files, reports **DRIFT DETECTED** if anything differs, re-runs the last fixes to confirm they still hold, and continues from the saved step.
+
+The state is plain JSON. Paste it into a different AI product and that one can carry on.
+
+**A tool that keeps it honest.** `agentctl.py` writes the hashes, commit ids and file counts itself, so an agent cannot type them from imagination. It refuses to save a checkpoint that does not match reality, refuses to commit files that look like they contain secrets, and prints the handshake line every agent must show at the start of a session to prove the rules were loaded.
+
+### 📁 5. A home for it all
+
+A ready folder layout: **AGENT-MEMORY** for what agents know (shared notes, handoffs, the maps, reference material) and **AGENT-BRAIN** for what agents run (task inbox, scripts, state, reports). One script creates it.
+
+---
 
 ## Why it is safe to point at your whole computer
 
 - **Names only.** The crawler records names, sizes and dates. It never reads file contents.
 - **Secrets stay invisible.** Files named like secrets (`.env`, `*token*`, `*.pem`, `id_*` and more) are left out. A folder named `secrets`, `credentials`, `.ssh` and the like appears only as a "never open" marker, with nothing inside it listed.
 - **You choose what is off limits.** Name a folder in `deny_dirs` and it is skipped completely.
-- **Nothing leaves the machine.** No server, no account, no API key. The shared memory is one local file.
-- **Quiet memory.** The included settings turn off the 2 GB embedding-model download, automatic capture of tool output, and background AI calls. Agents store facts on purpose and are told never to store secrets.
+- **Nothing leaves the machine.** No server, no account, no API key. The memory is one local file.
 - **Your rules files are never rewritten.** The wiring script only appends, and saves a backup beside each file first.
 - **Verified downloads.** The ICM installers check the release against its own `checksums.txt` before installing anything.
+
+## Who this is for
+
+- You run **more than one AI agent** (Claude Code, Codex, Gemini, Grok or others) and are tired of each one starting blind.
+- You have **many projects across several drives** and agents keep losing time finding them.
+- You have been told **"it's fixed"** by an agent that never ran the code.
+- You are **not a programmer** and need agents that do the technical work themselves and ask you only real decisions.
+- You are a **small team** that wants every assistant under the same rules.
+
+---
 
 ## Quick start (Windows)
 
@@ -89,24 +165,32 @@ Then save the starter facts from `icm\seed-examples.md` (replace the example pat
 powershell -ExecutionPolicy Bypass -File rules\wire-rules.ps1 -MapDir "D:\AGENT-MEMORY\PC-MAP" -Files "$HOME\AgentRules\AGENTS.md","$HOME\.codex\AGENTS.md"
 ```
 
-List every rules file your AI tools read. Start a new agent session and it will check memory and maps before it searches.
+List every rules file your AI tools read. Start a new session: the agent's first line should be the `RULES LOADED` handshake, and it will check memory and maps before it searches.
 
 ## Try it
 
 ```powershell
+# find things
 py D:\AGENT-MEMORY\PC-MAP\pcfind.py "invoice template"           # folders, by words and meaning
 py D:\AGENT-MEMORY\PC-MAP\pcfind.py "holiday" --files            # single files
 py D:\AGENT-MEMORY\PC-MAP\pcfind.py --tree D:\Projects           # what is inside a folder
 
+# remember things
 icm.exe store -t errors-resolved -i high -k "build,cache" -c "Build failed until the cache folder was cleared"
 icm.exe recall "build failed"
+
+# checkpoint a project
+py rules\agentctl.py init D:\Projects\my-app
+py rules\agentctl.py dehydrate D:\Projects\my-app -s "login fixed" --commit-work "Fix login redirect loop" --branch 2026-01-15-fix-login
+py rules\agentctl.py rehydrate D:\Projects\my-app                # next session: does saved state match reality?
+py rules\agentctl.py scan D:\Projects\my-app                     # leftover stubs and leaked secrets
 ```
 
 In PowerShell always type `icm.exe`: plain `icm` is a built-in PowerShell command.
 
 ## Linux and macOS
 
-The shared memory and the rulebook work on Linux:
+The shared memory, the rulebook and `agentctl.py` work on Linux and macOS:
 
 ```sh
 sh icm/install-linux.sh [APP_DIR] [DATA_DIR]
@@ -119,7 +203,7 @@ Move the memory between machines with `icm export -o snapshot.jsonl` and `icm im
 ## What is in the repo
 
 ```
-rules/       AGENTS.md rulebook, agentctl.py (checkpoints with real hashes), installer, wiring script, snippets
+rules/       AGENTS.md (the continuity-lattice rulebook), agentctl.py, installer, wiring script, snippets
 pc-map/      pcfind.py search, refresh script, example settings, tools/ (crawler, scrubber, search tables, docs, repo map)
 icm/         Windows and Linux installers, settings, starter facts
 structure/   AGENT-MEMORY and AGENT-BRAIN skeleton and the script that creates it
@@ -127,15 +211,39 @@ structure/   AGENT-MEMORY and AGENT-BRAIN skeleton and the script that creates i
 
 Nothing here describes a real computer. Your index, generated maps and `map_config.json` are git-ignored, so they cannot be committed by accident.
 
+## Questions
+
+**Does it work with my agent?**
+If the tool reads a rules or instructions file (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, a custom-instructions box), yes. The maps and the memory are plain files and commands any agent with a shell can use.
+
+**Will it make my agent smarter?**
+No. It makes it informed and accountable. The model is the same; it just stops guessing where things are and stops being allowed to claim what it did not prove.
+
+**Do agents really follow the rules?**
+Mostly, and the design assumes "mostly". That is why the handshake line exists (you can see at a glance whether the rules were loaded), why every reply ends with a marker, and why `agentctl.py` checks state against the real files instead of trusting what the agent says.
+
+**Is anything uploaded?**
+No. The only network use is downloading ICM once, from its own GitHub release, with a checksum check.
+
+**Can I use just one piece?**
+Yes. The rulebook, the maps and the memory are independent.
+
 ## Honest limits
 
 - The PC-map crawler runs on Windows only. Other machines are merged in from a file listing.
 - The maps are snapshots. A folder or repo created after the last refresh is not in them until you refresh.
 - With the included settings, memory recall matches keywords, so agents should ask with words close to what was saved.
 - An agent follows the rulebook only if its tool actually loads it. Check each AI tool reads the file you wired.
-- Tested end to end on a small sample folder. The ICM installer scripts mirror a manual install that worked, but have had little use beyond that.
+- The map tools were tested end to end on a small sample folder. The ICM installer scripts mirror a manual install that worked, but have had little use beyond that.
+- No measured token-savings figure is claimed here, because none has been measured.
 - ICM is a separate project (Apache-2.0, beta). `icm uninstall` reverses what its `init` wrote.
 
 ## Licence
 
 MIT. See `LICENSE`.
+
+<div align="center">
+
+**If your agents have ever searched for the same folder twice, this is for you.**
+
+</div>
