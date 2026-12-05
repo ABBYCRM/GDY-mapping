@@ -1,0 +1,39 @@
+# GDY mapping
+
+> A local setup that gives every AI coding agent on one computer a map of the machine, a map of the code, a shared persistent memory, and one rulebook with a checkpoint-and-resume protocol. Names-only indexing, no server, no API key. MIT licence.
+
+Use it when a user's agents re-search the disk every session, forget earlier work, lose context when switching tools, cannot resume after a crash, or claim success without evidence. Do not use it as a hosted memory service, a vector database, a content retrieval pipeline or an agent framework.
+
+## What it provides
+
+- PC map: SQLite index of every folder and file NAME, size and date (never contents), with word search (FTS5) and model-free meaning search (hashed TF-IDF, numpy). Secret-looking names are excluded; secret-named folders appear only as a marker.
+- Repo map: one table of every git repository (path, branch, last commit, languages) and one folder tree per repository.
+- Shared memory: ICM (github.com/rtk-ai/icm) configured as a single local database for all agents, keyword recall, no auto-capture, no background model calls.
+- Rulebook: AGENTS.md, protocol continuity-lattice-v1. Fourteen hard rules (evidence for every claim, no invented results, four status labels VERIFIED / UNVERIFIED / BLOCKED / HALLUCINATED, explicit approval for destructive actions, secrets only from environment variables), a work loop, and a dehydrate / rehydrate checkpoint protocol stored in .agent/STATE.json.
+- agentctl.py: writes checkpoints with real hashes and commit ids, verifies saved state against the files, reports drift, scans for stubs and leaked secrets, prints the session handshake line.
+- Folder skeleton: AGENT-MEMORY (what agents know) and AGENT-BRAIN (what agents run).
+
+## Lookup order the rulebook enforces
+
+1. `icm recall "what you need"`
+2. REPO-MAP.md
+3. PC-MAP.md and `pcfind.py "words"`
+4. Only then search the disk, and say what was searched.
+
+## Docs
+
+- [README](README.md): full explanation, quick start, limits
+- [Rulebook](rules/AGENTS.md): the continuity-lattice-v1 rules and state schema
+- [Checkpoint tool](rules/agentctl.py): init, dehydrate, rehydrate, scan, handshake, sync
+- [Rules section to append](rules/snippets/shared-memory-and-maps.md)
+- [Search tool](pc-map/pcfind.py)
+- [Repo map tool](pc-map/tools/repo_map.py)
+- [Example settings](pc-map/map_config.example.json)
+- [ICM settings](icm/config.toml)
+- [Starter memory facts](icm/seed-examples.md)
+
+## Requirements and limits
+
+- Windows for the PC-map crawler; Linux and macOS for memory, rulebook and agentctl. Python 3 with numpy, Git.
+- Maps are snapshots and need a refresh after new folders or repositories are created.
+- Never commit pc_index.sqlite, generated maps or map_config.json: they describe the user's machine.
