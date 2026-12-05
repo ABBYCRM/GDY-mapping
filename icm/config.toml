@@ -1,0 +1,18 @@
+# ICM settings used by GDY-mapping. Copy to:
+#   Windows: %APPDATA%\icm\icm\config\config.toml
+#   Linux:   ~/.config/icm/config.toml
+# To keep the database on a specific disk, add:
+#   [store]
+#   path = "/path/on/that/disk/memories.db"
+
+# Keyword search only: no ~2 GB embedding-model download, no GPU/CPU load.
+[embeddings]
+enabled = false
+
+# Do not auto-capture tool output: it bloats memory and could capture secrets.
+[extraction]
+enabled = false
+
+# Never spawn an AI CLI in the background to summarise (that spends tokens).
+[extraction.summarizer]
+provider = "none"

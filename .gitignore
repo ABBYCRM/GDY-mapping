@@ -1,0 +1,13 @@
+# The index and the generated maps describe one specific computer: never commit them.
+pc-map/pc_index*.sqlite
+pc-map/*.npy
+pc-map/map_config.json
+pc-map/PC-MAP.md
+pc-map/REPO-MAP.md
+pc-map/REPO-MAP/
+pc-map/FOR-*.md
+pc-map/README.md
+*.jsonl
+*.bak*
+__pycache__/
+.env

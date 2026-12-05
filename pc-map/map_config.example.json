@@ -1,0 +1,32 @@
+{
+  "owner": "the owner",
+  "master_name": "master",
+  "map_dir": "D:\\AGENT-MEMORY\\PC-MAP",
+  "rules_file": "~/AgentRules/AGENTS.md",
+  "deny_dirs": ["tax", "finances"],
+  "agent_store_markers": ["agent-memory", "agent memory", "agent-brain", "agent brain"],
+  "offload_markers": [],
+  "machines": [
+    ["master", "this PC, Windows", "LAN or VPN address", "-", "Runs the index."],
+    ["server1", "always-on Linux server", "VPN address", "ssh user@server1 (key only)", "Storage only under /srv/data. Private only."]
+  ],
+  "drives": [
+    ["C:", "System", "Internal SSD", "Windows, Program Files, AppData = SYSTEM: never move."],
+    ["D:", "Work", "Internal SSD", "AGENT-MEMORY (shared agent store), Projects."]
+  ],
+  "where": [
+    ["Shared agent memory, handoffs, rules", "D:\\AGENT-MEMORY", "pcfind.py \"handoff\" --drive D"],
+    ["Master rulebook (read first, every session)", "~/AgentRules/AGENTS.md", "-"],
+    ["A code project", "D:\\Projects", "REPO-MAP.md, or pcfind.py <name> --role project"]
+  ],
+  "rules": [
+    "server1: key-only SSH, private only, never delete there without an explicit yes."
+  ],
+  "ai_tools": {
+    "FOR-CLAUDE-CODE.md": ["Claude Code", ["Your rules file: `~/.claude/CLAUDE.md` (imports AgentRules/AGENTS.md)."]],
+    "FOR-CODEX.md": ["Codex", ["Your rules file: `~/.codex/AGENTS.md`."]]
+  },
+  "remote_roles": [
+    ["/srv/data", "SERVER STORAGE / put data here"]
+  ]
+}
