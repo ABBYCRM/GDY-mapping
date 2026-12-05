@@ -47,4 +47,4 @@ Linux server: `sh icm/install-linux.sh [APP_DIR] [DATA_DIR]`, then append `rules
 - Maps are snapshots: a folder or repo created after the last refresh is not in them.
 - ICM recall is keyword matching in this configuration, so ask with words close to what was saved.
 - ICM is a separate project (Apache-2.0, beta). `icm.exe uninstall` reverses what its `init` wrote.
-- No licence file is included yet: the owner has to choose one before sharing this repo.
+- Licence: MIT (see `LICENSE`). ICM itself is a separate project under Apache-2.0.
